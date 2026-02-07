@@ -1,0 +1,178 @@
+<template>
+  <div class="user-management">
+    <h2>用户管理</h2>
+    <el-card>
+      <div class="search-bar">
+        <el-input placeholder="请输入用户名" style="width: 200px" v-model="searchQuery" />
+        <el-button type="primary" class="action-button" @click="handleSearch">搜索</el-button>
+        <el-button type="success" class="action-button" @click="openAddUserDialog">添加用户</el-button>
+      </div>
+      <el-table :data="paginatedData" style="width: 100%; margin-top: 20px">
+        <el-table-column prop="id" label="用户ID" width="180" />
+        <el-table-column prop="name" label="用户名" width="180" />
+        <el-table-column prop="phone" label="手机号" width="180" />
+        <el-table-column prop="balance" label="余额" />
+        <el-table-column label="操作" width="180">
+          <template #default="scope">
+            <div class="table-actions">
+              <el-button size="small" @click="handleEdit(scope.row)">编辑</el-button>
+              <el-button size="small" type="danger" @click="handleDelete(scope.row)">删除</el-button>
+            </div>
+          </template>
+        </el-table-column>
+      </el-table>
+      
+      <!-- 分页器 -->
+      <div class="pagination-container">
+        <div class="pagination-total">
+          共 {{ tableData.length }} 条
+        </div>
+        <el-pagination
+          v-model:current-page="currentPage"
+          v-model:page-size="pageSize"
+          :page-sizes="[10, 20, 30, 50]"
+          layout="sizes, prev, pager, next, jumper"
+          :total="tableData.length"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+      </div>
+    </el-card>
+    
+    <!-- 添加用户弹窗组件 -->
+    <AddUsers v-model:visible="addUserDialogVisible" @refresh="fetchData" />
+  </div>
+</template>
+
+<script setup>
+import { onMounted, ref, computed } from 'vue';
+import { getuserList, deleteUser } from '@/api/user';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import AddUsers from '@/components/users/addUsers.vue';
+
+const tableData = ref([]);
+const searchQuery = ref('');
+const addUserDialogVisible = ref(false);
+
+// 分页相关
+const currentPage = ref(1);
+const pageSize = ref(10);
+
+// 根据分页获取当前页数据
+const paginatedData = computed(() => {
+  const startIndex = (currentPage.value - 1) * pageSize.value;
+  const endIndex = startIndex + pageSize.value;
+  return tableData.value.slice(startIndex, endIndex);
+});
+
+// 处理页码变化
+const handleCurrentChange = (val) => {
+  currentPage.value = val;
+};
+
+// 处理每页条数变化
+const handleSizeChange = (val) => {
+  pageSize.value = val;
+  // 当每页条数变化时，如果当前页码超出范围，则重置为第一页
+  if (currentPage.value * pageSize.value > tableData.value.length) {
+    currentPage.value = 1;
+  }
+};
+
+// 获取用户列表数据
+const fetchData = async () => {
+  try {
+    const res = await getuserList();
+    console.log(res);
+    tableData.value = res.data;
+  } catch (error) {
+    ElMessage.error('获取用户列表失败，请稍后重试');
+  }
+};
+
+// 搜索用户
+const handleSearch = () => {
+  // 实现搜索功能，可以根据实际需求调整
+  if (searchQuery.value.trim() === '') {
+    fetchData();
+    return;
+  }
+  
+  // 前端过滤示例，实际项目中可能需要调用后端API进行搜索
+  const filteredData = tableData.value.filter(item => 
+    item.name && item.name.toLowerCase().includes(searchQuery.value.toLowerCase())
+  );
+  tableData.value = filteredData;
+};
+
+// 打开添加用户弹窗
+const openAddUserDialog = () => {
+  addUserDialogVisible.value = true;
+};
+
+// 编辑用户
+const handleEdit = (row) => {
+  // 实现编辑功能
+  console.log('编辑用户:', row);
+  // 这里可以打开编辑弹窗
+};
+
+// 删除用户
+const handleDelete = (row) => {
+  ElMessageBox.confirm(
+    `确定要删除用户 ${row.name} 吗？`,
+    '警告',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    }
+  )
+    .then(async () => {
+      try {
+        await deleteUser(row.id);
+        ElMessage.success('删除用户成功');
+        fetchData(); // 刷新数据
+      } catch (error) {
+        console.error('删除用户失败:', error);
+        ElMessage.error('删除用户失败，请稍后重试');
+      }
+    })
+    .catch(() => {
+      ElMessage.info('已取消删除');
+    });
+};
+
+onMounted(() => {
+  fetchData();
+});
+</script>
+
+<style scoped>
+.user-management {
+  padding: 20px;
+}
+.search-bar {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.table-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.pagination-container {
+  margin-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pagination-total {
+  font-size: 14px;
+  color: #606266;
+}
+</style>
