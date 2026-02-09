@@ -4,6 +4,7 @@
       <h1>网吧管理系统</h1>
       <el-form
       :model="loginForm"
+      v-show="!showRegister"
       >
         <el-form-item>
             <el-input 
@@ -28,9 +29,48 @@
           <a href="#" class="forgot-link">忘记密码?</a>
         </div>
       </el-form>
-      <el-button type="primary" @click="handleLogin">登录</el-button>
-      <div class="register-link">
-        还没有账号? <a href="#">立即注册</a>
+      <el-form
+      :model="registerForm"
+      v-show="showRegister"
+      >
+        <el-form-item>
+            <el-input
+              v-model="registerForm.username"
+              placeholder="请输入用户名"
+              prefix-icon="el-icon-user"
+            >
+            </el-input>
+        </el-form-item>
+        <el-form-item>
+            <el-input
+              v-model="registerForm.password"
+              placeholder="请输入密码"
+              prefix-icon="el-icon-lock"
+              show-password
+              type="password"
+            >
+            </el-input>
+        </el-form-item>
+        <el-form-item>
+            <el-input
+              v-model="registerForm.confirmPassword"
+              placeholder="请确认密码"
+              prefix-icon="el-icon-lock"
+              show-password
+              type="password"
+            >
+            </el-input>
+        </el-form-item>
+        <div class="remember-forgot">
+        </div>
+      </el-form>
+      <el-button type="primary" v-show="showRegister" @click="handleRegister">注册</el-button>
+      <div class="register-link" v-show="showRegister">
+        已有账号? <a href="#" @click.prevent="showRegister = false">返回登录</a>
+      </div>
+      <el-button type="primary" @click="handleLogin" v-show="!showRegister">登录</el-button>
+      <div class="register-link" v-show="!showRegister">
+        还没有账号? <a href="#" @click.prevent="showRegister = true">立即注册</a>
       </div>
     </div>
   </div>
@@ -44,10 +84,16 @@ const loginForm = ref({
   username: '',
   password: '',
 })
+const registerForm = ref({
+  username: '',
+  password: '',
+  confirmPassword: '',
+})
+const showRegister = ref(false)
 
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/useStore'
-import { login } from '@/api/login'
+import { login,register } from '@/api/login'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -73,6 +119,30 @@ const handleLogin = async () => {
   }
 }
 const rememberMe = ref(false)
+
+const   handleRegister = async () => {
+  if (!registerForm.value.username || !registerForm.value.password || !registerForm.value.confirmPassword) {
+    ElMessage.error('请填写所有字段')
+    return
+  }
+  if (registerForm.value.password !== registerForm.value.confirmPassword) {
+    ElMessage.error('两次输入的密码不一致')
+    return
+  }
+  try {
+    const res = await register(registerForm.value)
+    if (res.token) {
+      ElMessage.success('注册成功，请登录')
+      showRegister.value = false
+      // 可选：自动填充登录表单
+      loginForm.value.username = registerForm.value.username
+    } else {
+      ElMessage.error(res.message || '注册失败')
+    }
+  } catch (error) {
+    ElMessage.error('注册失败，请稍后重试')
+  }
+}
 </script>
 
 <style scoped>
@@ -88,12 +158,15 @@ const rememberMe = ref(false)
 
 .login-form {
   width: 400px;
+  height: 450px;
   padding: 40px;
   background-color: white;
   border-radius: 12px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
   transform: translateY(0);
   transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
 }
 
 .login-form:hover {
@@ -118,8 +191,18 @@ h1:after {
   border-radius: 3px;
 }
 
+.el-form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
 .el-form-item {
-  margin-bottom: 25px;
+  margin-bottom: 0;
+  display: flex;
+  flex: 1;
+  align-items: center;
 }
 
 .el-input {

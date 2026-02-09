@@ -4,7 +4,7 @@ import router from '../router';
 
 // 创建axios实例
 const request = axios.create({
-  baseURL: 'http://localhost:5000/api', // 手动设置后端地址
+  baseURL: (import.meta.env.VITE_APP_API_BASE_URL || '').concat('/api'), // 手动设置后端地址，未配置时使用空字符串
   timeout: 10000,
 });
 
