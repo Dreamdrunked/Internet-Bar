@@ -51,6 +51,7 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import AddUsers from '@/components/users/addUsers.vue';
 
 const tableData = ref([]);
+const originalTableData = ref([]);
 const searchQuery = ref('');
 const addUserDialogVisible = ref(false);
 
@@ -84,7 +85,8 @@ const fetchData = async () => {
   try {
     const res = await getuserList();
     console.log(res);
-    tableData.value = res.data;
+    originalTableData.value = res.data;
+    tableData.value = originalTableData.value;
   } catch (error) {
     ElMessage.error('获取用户列表失败，请稍后重试');
   }
@@ -98,8 +100,8 @@ const handleSearch = () => {
     return;
   }
   
-  // 前端过滤示例，实际项目中可能需要调用后端API进行搜索
-  const filteredData = tableData.value.filter(item => 
+  // 前端过滤
+  const filteredData = originalTableData.value.filter(item => 
     item.name && item.name.toLowerCase().includes(searchQuery.value.toLowerCase())
   );
   tableData.value = filteredData;

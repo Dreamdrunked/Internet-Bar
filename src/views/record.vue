@@ -60,6 +60,7 @@ import { getrecordList } from '@/api/record';
 import { ElMessage } from 'element-plus';
 
 const tableData = ref([]);
+const originalTableData = ref([]); // 保存原始数据
 const dateRange = ref([]);
 
 // 分页相关
@@ -125,6 +126,7 @@ const fetchData = async () => {
     const res = await getrecordList();
     console.log('获取到的上机记录数据:', res.data);
     tableData.value = res.data;
+    originalTableData.value = res.data; // 保存原始数据
   } catch (error) {
     console.error('获取上机记录失败:', error);
   }
@@ -136,13 +138,13 @@ const handleFilter = () => {
     ElMessage.warning('请选择日期范围');
     return;
   }
-  
+
   const [startDate, endDate] = dateRange.value;
-  const filteredData = tableData.value.filter(record => {
+  const filteredData = originalTableData.value.filter(record => {
     const recordDate = new Date(record.start_time);
     return recordDate >= startDate && recordDate <= endDate;
   });
-  
+
   tableData.value = filteredData;
 };
 

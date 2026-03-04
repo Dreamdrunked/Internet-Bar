@@ -3,8 +3,8 @@
     <h2>机位管理</h2>
     <el-card>
       <div class="search-bar">
-        <el-input placeholder="请输入机位号" style="width: 200px" />
-        <el-button type="primary" class="action-button">搜索</el-button>
+        <el-input placeholder="请输入机位号" style="width: 200px" v-model="searchQuery" />
+        <el-button type="primary" class="action-button" @click="handleSearch" :icon="Search">搜索</el-button>
       </div>
       <el-table :data="paginatedData" style="width: 100%; margin-top: 20px">
         <el-table-column prop="machine_number" label="机位号" width="180" />
@@ -80,9 +80,22 @@
 import { onMounted, ref, computed } from 'vue';
 import { getmachineList, updateMachine, priceMachine } from '@/api/machines';
 import { ElMessage } from 'element-plus';
+import { Search } from '@element-plus/icons-vue';
 
 const tableData = ref([]);
+const originalTableData = ref([]); // 保存原始数据
+const searchQuery = ref('');
 
+const handleSearch = () => {
+  if(searchQuery.value === ''){
+    tableData.value = originalTableData.value;
+    return;
+  }
+  const filteredData = originalTableData.value.filter(item =>
+    item.machine_number && item.machine_number.toLowerCase().includes(searchQuery.value.toLowerCase())
+  );
+  tableData.value = filteredData;
+}
 // 分页相关
 const currentPage = ref(1);
 const pageSize = ref(10);
@@ -111,10 +124,12 @@ const handleSizeChange = (val) => {
 const fetchData = async () => {
   const res = await getmachineList();
   // 确保单价数据格式化为两位小数
-  tableData.value = res.data.map(item => ({
+  const processedData = res.data.map(item => ({
     ...item,
     hourly_rate: parseFloat(item.hourly_rate).toFixed(2)
   }));
+  tableData.value = processedData;
+  originalTableData.value = processedData; // 保存原始数据
 };
 
 const handleEdit = async (row) => {
