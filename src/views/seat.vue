@@ -5,6 +5,7 @@
       <div class="search-bar">
         <el-input placeholder="请输入机位号" style="width: 200px" v-model="searchQuery" />
         <el-button type="primary" class="action-button" @click="handleSearch" :icon="Search">搜索</el-button>
+        <el-button type="success" class="action-button" @click="openAddMachineDialog">添加</el-button>
       </div>
       <el-table :data="paginatedData" style="width: 100%; margin-top: 20px">
         <el-table-column prop="machine_number" label="机位号" width="180" />
@@ -55,7 +56,25 @@
           </span>
         </template>
       </el-dialog>
-      
+
+      <!-- 添加机位对话框 -->
+      <el-dialog v-model="addDialogVisible" title="添加新机位" width="30%">
+        <el-form :model="addForm" label-width="100px">
+          <el-form-item label="机位号">
+            <el-input v-model="addForm.machine_number" placeholder="请输入机位号，如 A002" />
+          </el-form-item>
+          <el-form-item label="单价(元/小时)">
+            <el-input-number v-model="addForm.hourly_rate" :min="1" :precision="2" :step="0.1" />
+          </el-form-item>
+        </el-form>
+        <template #footer>
+          <span class="dialog-footer">
+            <el-button @click="addDialogVisible = false">取消</el-button>
+            <el-button type="primary" @click="submitAdd">确认添加</el-button>
+          </span>
+        </template>
+      </el-dialog>
+
       <!-- 分页器 -->
       <div class="pagination-container">
         <div class="pagination-total">
@@ -78,7 +97,7 @@
 <script setup>
 // 机位管理逻辑
 import { onMounted, ref, computed } from 'vue';
-import { getmachineList, updateMachine, priceMachine } from '@/api/machines';
+import { getmachineList, updateMachine, priceMachine, addMachine } from '@/api/machines';
 import { ElMessage } from 'element-plus';
 import { Search } from '@element-plus/icons-vue';
 
@@ -172,6 +191,41 @@ const submitPrice = async () => {
     fetchData();
   } catch (error) {
     ElMessage.error('修改单价失败');
+    console.error(error);
+  }
+};
+
+// 添加机位相关
+const addDialogVisible = ref(false);
+const addForm = ref({
+  machine_number: '',
+  hourly_rate: 10
+});
+
+const openAddMachineDialog = () => {
+  addForm.value = {
+    machine_number: '',
+    hourly_rate: 10
+  };
+  addDialogVisible.value = true;
+};
+
+const submitAdd = async () => {
+  try {
+    if (!addForm.value.machine_number) {
+      ElMessage.warning('请输入机位号');
+      return;
+    }
+    const res = await addMachine({
+      machine_number: addForm.value.machine_number,
+      hourly_rate: parseFloat(addForm.value.hourly_rate).toFixed(2)
+    });
+    ElMessage.success(`${res.data.message || '添加机位成功'}`);
+    addDialogVisible.value = false;
+    // 更新本地数据
+    fetchData();
+  } catch (error) {
+    ElMessage.error('添加机位失败');
     console.error(error);
   }
 };

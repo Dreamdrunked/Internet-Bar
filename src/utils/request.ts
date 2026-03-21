@@ -2,9 +2,10 @@ import axios from 'axios';
 import { ElMessage } from 'element-plus';
 import router from '../router';
 
+const isDevelopment = process.env.NODE_ENV === 'development';
 // 创建axios实例
 const request = axios.create({
-  baseURL: (import.meta.env.VITE_APP_API_BASE_URL || '').concat('/api'), // 手动设置后端地址，未配置时使用空字符串
+  baseURL: isDevelopment ? 'http://localhost:5000/api' : '/api',//nginx里进行转发
   timeout: 10000,
 });
 
@@ -26,7 +27,8 @@ request.interceptors.request.use(
 request.interceptors.response.use(
   response => response,
   error => {
-    if (error.response && error.response.status === 401) {
+    if (error.response && error.response.status === 401 && !error.response.config.url?.includes('/login')
+    ) {
       // token 过期或无效，清除本地存储并重定向到登录页
       localStorage.removeItem('token');
       ElMessage.error('登录已过期，请重新登录');

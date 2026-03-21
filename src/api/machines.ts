@@ -50,3 +50,12 @@ export const priceMachine = async (id:any, data: any) => {
     throw error;
   }
 };
+
+export const addMachine = async (data: any) => {
+  try {
+    const response = await request.post(`/machines/add`, data);
+    return response;
+  } catch (error: any) {
+    throw error;
+  }
+};
