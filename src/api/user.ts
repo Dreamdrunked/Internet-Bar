@@ -45,3 +45,13 @@ export const rechargeUser = async (id: number, data: any) => {
     throw error;
   }
 };
+
+// 更新用户信息
+export const updateUser = async (id: number, data: any) => {
+  try {
+    const response = await request.put(`/members/${id}`, data);
+    return response;
+  } catch (error: any) {
+    throw error;
+  }
+};

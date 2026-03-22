@@ -1,13 +1,29 @@
 <template>
   <div class="seat-management">
-    <h2>机位管理</h2>
-    <el-card>
-      <div class="search-bar">
-        <el-input placeholder="请输入机位号" style="width: 200px" v-model="searchQuery" />
-        <el-button type="primary" class="action-button" @click="handleSearch" :icon="Search">搜索</el-button>
-        <el-button type="success" class="action-button" @click="openAddMachineDialog">添加</el-button>
+    <div class="page-header">
+      <h2>机位管理</h2>
+      <div class="page-description">管理网吧机位的状态和单价</div>
+    </div>
+    <el-card class="main-card">
+      <div class="search-section">
+        <el-input
+          placeholder="请输入机位号"
+          v-model="searchQuery"
+          class="search-input"
+          clearable
+        >
+          <template #prefix>
+            <el-icon><Search /></el-icon>
+          </template>
+        </el-input>
+        <el-button type="primary" @click="handleSearch" class="action-btn">
+          <el-icon><Search /></el-icon> 搜索
+        </el-button>
+        <el-button type="success" @click="openAddMachineDialog" class="action-btn">
+          <el-icon><Plus /></el-icon> 添加机位
+        </el-button>
       </div>
-      <el-table :data="paginatedData" style="width: 100%; margin-top: 20px">
+      <el-table :data="paginatedData" class="data-table" stripe>
         <el-table-column prop="machine_number" label="机位号" width="180" />
         <el-table-column prop="status" label="状态" width="180">
           <template #default="scope">
@@ -35,9 +51,26 @@
           </template>
         </el-table-column>
       </el-table>
-      
+
+      <!-- 分页器 -->
+      <div class="pagination-container">
+        <div class="pagination-total">
+          共 <span class="total-count">{{ tableData.length }}</span> 条记录
+        </div>
+        <el-pagination
+          v-model:current-page="currentPage"
+          v-model:page-size="pageSize"
+          :page-sizes="[10, 20, 30, 50]"
+          layout="sizes, prev, pager, next, jumper"
+          :total="tableData.length"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+      </div>
+    </el-card>
+
       <!-- 修改单价对话框 -->
-      <el-dialog v-model="priceDialogVisible" title="修改机位单价" width="30%">
+      <el-dialog v-model="priceDialogVisible" title="修改机位单价" width="30%" class="custom-dialog">
         <el-form :model="priceForm" label-width="100px">
           <el-form-item label="机位号">
             <span>{{ priceForm.machine_number }}</span>
@@ -58,7 +91,7 @@
       </el-dialog>
 
       <!-- 添加机位对话框 -->
-      <el-dialog v-model="addDialogVisible" title="添加新机位" width="30%">
+      <el-dialog v-model="addDialogVisible" title="添加新机位" width="30%" class="custom-dialog">
         <el-form :model="addForm" label-width="100px">
           <el-form-item label="机位号">
             <el-input v-model="addForm.machine_number" placeholder="请输入机位号，如 A002" />
@@ -74,23 +107,6 @@
           </span>
         </template>
       </el-dialog>
-
-      <!-- 分页器 -->
-      <div class="pagination-container">
-        <div class="pagination-total">
-          共 {{ tableData.length }} 条
-        </div>
-        <el-pagination
-          v-model:current-page="currentPage"
-          v-model:page-size="pageSize"
-          :page-sizes="[10, 20, 30, 50]"
-          layout="sizes, prev, pager, next, jumper"
-          :total="tableData.length"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
-      </div>
-    </el-card>
   </div>
 </template>
 
@@ -99,7 +115,7 @@
 import { onMounted, ref, computed } from 'vue';
 import { getmachineList, updateMachine, priceMachine, addMachine } from '@/api/machines';
 import { ElMessage } from 'element-plus';
-import { Search } from '@element-plus/icons-vue';
+import { Search, Plus } from '@element-plus/icons-vue';
 
 const tableData = ref([]);
 const originalTableData = ref([]); // 保存原始数据
@@ -238,12 +254,68 @@ onMounted(() => {
 <style scoped>
 .seat-management {
   padding: 20px;
+  background-color: #f5f7fa;
+  min-height: calc(100vh - 60px);
 }
-.search-bar {
+
+.page-header {
   margin-bottom: 20px;
+}
+
+.page-header h2 {
+  font-size: 24px;
+  color: #303133;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.page-description {
+  color: #909399;
+  font-size: 14px;
+}
+
+.main-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.05);
+}
+
+.search-section {
+  margin-bottom: 24px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  padding: 16px;
+  background-color: #f8f9fa;
+  border-radius: 6px;
+}
+
+.search-input {
+  width: 280px;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.data-table {
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.data-table :deep(.el-table__header) {
+  background-color: #f5f7fa;
+}
+
+.data-table :deep(.el-table__header th) {
+  background-color: #f5f7fa;
+  color: #303133;
+  font-weight: 600;
+}
+
+.data-table :deep(.el-table__row:hover > td) {
+  background-color: #f0f7ff;
 }
 
 .table-actions {
@@ -252,7 +324,9 @@ onMounted(() => {
 }
 
 .pagination-container {
-  margin-top: 20px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #ebeef5;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -261,5 +335,46 @@ onMounted(() => {
 .pagination-total {
   font-size: 14px;
   color: #606266;
+}
+
+.total-count {
+  color: #409eff;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.custom-dialog :deep(.el-dialog__header) {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 20px;
+  text-align: center;
+  border-radius: 8px 8px 0 0;
+}
+
+.custom-dialog :deep(.el-dialog__title) {
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.custom-dialog :deep(.el-dialog__headerbtn .el-dialog__close) {
+  color: white;
+  font-size: 20px;
+}
+
+.custom-dialog :deep(.el-dialog__body) {
+  padding: 30px 20px;
+}
+
+.custom-dialog :deep(.el-dialog__footer) {
+  padding: 15px 20px;
+  border-top: 1px solid #ebeef5;
+}
+
+.dialog-footer {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
 }
 </style>

@@ -1,20 +1,30 @@
 <template>
   <div class="record-management">
-    <h2>上机记录</h2>
-    <el-card>
-      <div class="filter-bar">
-        <el-date-picker
-          v-model="dateRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          style="width: 200px"
-        />
-        <el-button type="primary" class="action-button" @click="handleFilter">筛选</el-button>
-        <el-button type="warning" class="action-button" @click="handleExport">导出</el-button>
+    <div class="page-header">
+      <h2>上机记录</h2>
+      <div class="page-description">查看用户的上机记录和费用详情</div>
+    </div>
+    <el-card class="main-card">
+      <div class="filter-section">
+        <div class="filter-item">
+          <label class="filter-label">日期范围：</label>
+          <el-date-picker
+            v-model="dateRange"
+            type="daterange"
+            range-separator="至"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+            class="date-picker"
+          />
+        </div>
+        <el-button type="primary" @click="handleFilter" class="action-btn">
+          <el-icon><Search /></el-icon> 筛选
+        </el-button>
+        <el-button type="warning" @click="handleExport" class="action-btn">
+          <el-icon><Download /></el-icon> 导出
+        </el-button>
       </div>
-      <el-table :data="paginatedData" style="width: 100%; margin-top: 20px">
+      <el-table :data="paginatedData" class="data-table" stripe>
         <el-table-column prop="start_time" label="开始时间" width="180">
           <template #default="scope">
             {{ formatDate(scope.row.start_time) }}
@@ -34,11 +44,11 @@
           </template>
         </el-table-column>
       </el-table>
-      
+
       <!-- 分页器 -->
       <div class="pagination-container">
         <div class="pagination-total">
-          共 {{ tableData.length }} 条
+          共 <span class="total-count">{{ tableData.length }}</span> 条记录
         </div>
         <el-pagination
           v-model:current-page="currentPage"
@@ -56,6 +66,7 @@
 
 <script setup>
 import { ref, onMounted, computed } from 'vue';
+import { Search, Download } from '@element-plus/icons-vue';
 import { getrecordList } from '@/api/record';
 import { ElMessage } from 'element-plus';
 
@@ -162,17 +173,87 @@ onMounted(() => {
 <style scoped>
 .record-management {
   padding: 20px;
-}
-.filter-bar {
-  margin-bottom: 20px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  background-color: #f5f7fa;
+  min-height: calc(100vh - 60px);
 }
 
-/* 使用Element Plus默认按钮样式 */
+.page-header {
+  margin-bottom: 20px;
+}
+
+.page-header h2 {
+  font-size: 24px;
+  color: #303133;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.page-description {
+  color: #909399;
+  font-size: 14px;
+}
+
+.main-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.05);
+}
+
+.filter-section {
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background-color: #f8f9fa;
+  border-radius: 6px;
+}
+
+.filter-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-label {
+  color: #606266;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.date-picker {
+  width: 280px;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.data-table {
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.data-table :deep(.el-table__header) {
+  background-color: #f5f7fa;
+}
+
+.data-table :deep(.el-table__header th) {
+  background-color: #f5f7fa;
+  color: #303133;
+  font-weight: 600;
+}
+
+.data-table :deep(.el-table__row:hover > td) {
+  background-color: #f0f7ff;
+}
+
 .pagination-container {
-  margin-top: 20px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #ebeef5;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -181,5 +262,11 @@ onMounted(() => {
 .pagination-total {
   font-size: 14px;
   color: #606266;
+}
+
+.total-count {
+  color: #409eff;
+  font-weight: 600;
+  font-size: 16px;
 }
 </style>
